@@ -1,5 +1,5 @@
 /* Interview prep site: track registry, page assembly, rendering and navigation.
-   Track content lives in tracks/<name>/{page,data,explain}.js, loaded before this file. */
+   Track content lives in tracks/<name>/{page,data,explain}.js, project walkthroughs in projects/*.js; all loaded before this file. */
 
 /* ---------------- Further reading (official docs first), owned by each track ---------------- */
 const R={...RN_R,...FL_R,...NX_R,...AN_R,...ND_R,...RJ_R,...PO_R,...BA_R};
@@ -40,12 +40,16 @@ const UI={
  vi:{all:'Tất cả',week:'Tuần ',lv:{J:'Junior',M:'Middle',S:'Senior'},n:'câu',pts:'Ý cần có:',topics:'chủ đề'},
  en:{all:'All',week:'Week ',lv:{J:'Junior',M:'Mid-level',S:'Senior'},n:'questions',pts:'What they want to hear:',topics:'topics'}
 };
-const SECS=['jd','plan','quiz','iv','lc'];
-let prefs={track:'rn',sec:'jd',lang:'vi'};
+const SECS=['jd','plan','quiz','iv','lc','prj'];
+// Section 06 is shared by every track: same content whichever track is selected.
+const PROJECTS=[PRJ_COMMON,PRJ_PORTAL,PRJ_MUSIC,PRJ_CARD];
+let prefs={track:'rn',sec:'jd',lang:'vi',prj:'common'};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('iv-prefs')||'{}'))}catch(e){}
 const h=location.hash.slice(1).split('-');
 if(TR[h[0]])prefs.track=h[0];
 if(SECS.includes(h[1]))prefs.sec=h[1];
+if(h[2])prefs.prj=h[2];
+if(!PROJECTS.some(p=>p.id===prefs.prj))prefs.prj='common';
 if(!SECS.includes(prefs.sec))prefs.sec='jd';
 if(!TR[prefs.track])prefs.track='rn';
 
@@ -93,24 +97,50 @@ function renderIV(t){const T=TR[t],L=UI[prefs.lang],en=prefs.lang==='en',f=$(t+'
  list.innerHTML=T.iv.map(g=>{const qs=g.q.filter(q=>T.lf==='all'||q[0]===T.lf);if(!qs.length)return'';
   return `<div class="qgroup"><div class="qhead"><h3>${en?g.e:g.c}</h3><span class="mono muted">${qs.length} ${L.n}</span></div>${qs.map(q=>`<details><summary><span><span class="tag ${q[0]==='S'?'must':q[0]==='M'?'nice':'ok'}">${L.lv[q[0]]}</span> ${en?q[3]:q[1]}</span></summary><div class="ans"><span><b>${L.pts}</b> ${en?q[4]:q[2]}</span>${refsHtml(T.ivref[q[3]],prefs.lang)}</div></details>`).join('')}</div>`}).join('');}
 
+/* ---------------- Project walkthrough (section 06) ---------------- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fnHtml(f){return `<details class="fn"><summary><span>${f.t}<span class="fn-sum">${f.s}</span></span></summary><div class="ans">
+  <div><span class="lbl">Luồng chạy</span><ol class="flow">${f.flow.map(([w,x])=>`<li><span class="who">${w}</span><span>${x}</span></li>`).join('')}</ol></div>
+  ${f.cfg?`<div><span class="lbl">Cấu hình và lưu ý</span><dl class="cfg">${f.cfg.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`:''}
+  ${f.code?`<div><span class="lbl">Code rút gọn</span><pre>${esc(f.code)}</pre></div>`:''}
+  <div class="lab"><b>Khi phỏng vấn</b>${f.say}</div>
+  <p class="files"><span class="lbl">File trong repo</span>${f.files.map(x=>`<code>${x}</code>`).join(' ')}</p></div></details>`;}
+function projectHtml(p){
+ if(p.html)return p.html;
+ const en=prefs.lang==='en',groups=[...new Set(p.funcs.map(f=>f.g))];
+ return `<div style="display:grid;gap:8px"><h2>${p.title}</h2><p class="muted">${p.lede}</p><p class="stack">${p.stack.map(s=>`<span>${s}</span>`).join('')}</p></div>
+  <div class="box"><h3>${en?'60 to 90 second introduction':'Giới thiệu trong 60–90 giây'}</h3><p>${en?p.pitch.en:p.pitch.vi}</p></div>
+  <div style="display:grid;gap:10px"><h3>Kiến trúc tổng thể</h3><pre>${esc(p.arch)}</pre></div>
+  <div class="plan-tools" id="prjTools"><button data-act="open">Mở hết function</button><button data-act="close">Thu gọn</button></div>
+  ${groups.map(g=>{const fs=p.funcs.filter(f=>f.g===g);return `<div class="qgroup"><div class="qhead"><h3>${g}</h3><span class="mono muted">${fs.length} function</span></div>${fs.map(fnHtml).join('')}</div>`;}).join('')}
+  <div class="qgroup"><div class="qhead"><h3>${en?'Questions about this project':'Câu hỏi hay gặp về dự án này'}</h3><span class="mono muted">${p.qa.length} ${UI[prefs.lang].n}</span></div>${p.qa.map(q=>`<details><summary><span>${en?q[2]:q[0]}</span></summary><div class="ans"><div>${en?q[3]:q[1]}</div></div></details>`).join('')}</div>`;}
+function renderPrj(){
+ $('prjFilter').innerHTML=PROJECTS.map(p=>`<button aria-pressed="${p.id===prefs.prj}" data-p="${p.id}">${p.name}</button>`).join('');
+ $('prjBody').innerHTML=projectHtml(PROJECTS.find(p=>p.id===prefs.prj));
+ stackTables($('prjBody'));
+}
+
+// On phones the section menu scrolls sideways: bring the current section into view.
+function showCurSec(){const nav=$('secnav');nav.scrollLeft=nav.querySelector(`[data-sec="${prefs.sec}"]`).offsetLeft-nav.offsetLeft-16;}
 function apply(scroll){
- const {track,sec,lang}=prefs;
+ const {track,sec,lang}=prefs,prj=sec==='prj';
  document.documentElement.setAttribute('data-lang',lang);
  document.documentElement.lang=lang;
  const app=$('app');
  app.dataset.track=track;
  app.style.setProperty('--accent',`var(--${track})`);
  app.style.setProperty('--accent-soft',`var(--${track}-soft)`);
- document.querySelectorAll('header.hero').forEach(el=>el.hidden=el.dataset.track!==track);
- document.querySelectorAll('section.panel').forEach(el=>el.hidden=!(el.dataset.track===track&&el.dataset.sec===sec));
+ document.querySelectorAll('header.hero').forEach(el=>el.hidden=el.dataset.track!==(prj?'prj':track));
+ document.querySelectorAll('section.panel').forEach(el=>el.hidden=!(el.dataset.sec===sec&&(prj||el.dataset.track===track)));
  document.querySelectorAll('#trackList button').forEach(b=>b.setAttribute('aria-current',b.dataset.track===track));
  $('trackSelect').value=track;
  document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
  document.querySelectorAll('#secnav button').forEach(b=>b.setAttribute('aria-current',b.dataset.sec===sec));
+ showCurSec();
  const S=STACKS.find(s=>s.id===track);
- document.title=`${S.name} 4 tuần`;
+ document.title=prj?'Giải thích dự án':`${S.name} 4 tuần`;
  $('lcLabel').textContent=S.lc||'Live coding'; // section 05 is a case study round for non-coding roles
- try{history.replaceState(null,'','#'+track+'-'+sec)}catch(e){}
+ try{history.replaceState(null,'','#'+track+'-'+sec+(prj?'-'+prefs.prj:''))}catch(e){}
  savePrefs();
  if(scroll)window.scrollTo({top:0});
 }
@@ -136,20 +166,30 @@ const ivPanel=t=>panel(t,'iv',`  <div style="display:grid;gap:8px">
   <div class="filter" id="${t}-lvfilter"></div>
   <div id="${t}-ivlist" style="display:grid;gap:26px"></div>`);
 $('pages').innerHTML=STACKS.map(({id})=>{const P=TR[id].page;return `<header class="hero" data-track="${id}" hidden>\n${P.hero}\n</header>`
- +panel(id,'jd',P.jd)+planPanel(id,P.planIntro)+quizPanel(id)+ivPanel(id)+panel(id,'lc',P.lc);}).join('\n');
+ +panel(id,'jd',P.jd)+planPanel(id,P.planIntro)+quizPanel(id)+ivPanel(id)+panel(id,'lc',P.lc);}).join('\n')
+ +`<header class="hero" data-track="prj" hidden>
+  <span class="eyebrow">Ôn lại dự án đã làm</span>
+  <h1>Giải thích dự án</h1>
+  <p class="lede">Từng function chạy thế nào: từ màn hình tới backend, database, cron job và bên thứ ba. Tên miền, key và mã tài nguyên đã được lược bỏ; code là bản rút gọn.</p></header>`
+ +panel('prj','prj','<div class="filter" id="prjFilter"></div><div id="prjBody" style="display:grid;gap:26px"></div>');
 // Tables with 3+ columns are shown as cards on phones (see .stack in styles.css); label each cell with its header.
-document.querySelectorAll('.tbl table').forEach(tb=>{const hs=[...tb.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(hs.length<3)return;
+const stackTables=root=>root.querySelectorAll('.tbl table').forEach(tb=>{const hs=[...tb.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(hs.length<3)return;
  tb.classList.add('stack');tb.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.label=hs[i]||''));});
+stackTables(document);
 
 $('trackList').innerHTML=STACKS.map(s=>`<button data-track="${s.id}" style="--c:var(--${s.id})"><span class="dot"></span><span>${s.name}</span></button>`).join('');
 $('trackSelect').innerHTML=STACKS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
 const setTrack=id=>{if(!TR[id])return;prefs.track=id;apply(true);};
 $('trackList').onclick=e=>{const b=e.target.closest('button');if(b)setTrack(b.dataset.track);};
 $('trackSelect').onchange=e=>setTrack(e.target.value);
-$('langSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;prefs.lang=b.dataset.lang;Object.keys(TR).forEach(t=>{renderQuiz(t);renderIV(t);});apply(false);};
+$('langSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;prefs.lang=b.dataset.lang;Object.keys(TR).forEach(t=>{renderQuiz(t);renderIV(t);});renderPrj();apply(false);};
+$('prjFilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;prefs.prj=b.dataset.p;renderPrj();apply(false);};
+$('prjBody').onclick=e=>{const b=e.target.closest('#prjTools button');if(b)$('prjBody').querySelectorAll('details.fn').forEach(d=>d.open=b.dataset.act==='open');};
 $('secnav').onclick=e=>{const b=e.target.closest('button');if(!b)return;prefs.sec=b.dataset.sec;apply(true);};
 
 document.querySelectorAll('.plan-tools').forEach(el=>el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
  $(el.dataset.tools+'-weeks').querySelectorAll('details.tx').forEach(d=>d.open=b.dataset.act==='open');});
 Object.keys(TR).forEach(t=>{renderFreq(t);renderWeeks(t);renderQuiz(t);renderIV(t);});
+renderPrj();
 apply(false);
+if(document.fonts)document.fonts.ready.then(showCurSec); // button widths change once the web font loads

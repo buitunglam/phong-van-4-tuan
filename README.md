@@ -6,7 +6,7 @@ Bộ tài liệu ôn tập để đi phỏng vấn vị trí **React Native, Flu
 
 ## Có gì bên trong
 
-Mỗi lộ trình có 5 mục, chọn ở menu bên trái (trên điện thoại là thanh menu trên cùng):
+Mỗi lộ trình có 5 mục riêng và 1 mục dùng chung, chọn ở menu bên trái (trên điện thoại là thanh menu trên cùng):
 
 | Mục | Nội dung |
 |---|---|
@@ -16,6 +16,7 @@ Mỗi lộ trình có 5 mục, chọn ở menu bên trái (trên điện thoại
 | **Câu hỏi phỏng vấn** | Câu hỏi theo nhóm và cấp độ (Junior / Middle / Senior), kèm các ý interviewer muốn nghe |
 | **Live coding** | Các dạng đề hay gặp, bảng chấm điểm, cách chia 60 phút, code mẫu nên thuộc, bài code review tìm lỗi và 7 bài luyện bấm giờ |
 | **Case study** (Product Owner, Business Analyst) | Thay cho live coding: các dạng vòng case và take-home, bảng chấm, cách chia 45 phút, 2 bài mẫu có lời giải, bài review tìm lỗi, 7 bài luyện bấm giờ. Product Owner: trial-to-paid giảm, thiết kế A/B test paywall, review 8 lỗi trong PRD và kết quả A/B test. Business Analyst: elicitation role-play, user story + acceptance criteria + SQL cho rule duyệt theo hạn mức, review 11 lỗi trong một đoạn SRS, BPMN và ERD |
+| **Giải thích dự án** (dùng chung) | Ôn lại 3 dự án đã làm: Grands Portal (Next.js, Amplify, Salesforce), Cloudbox Lesson (Next.js, Stripe, Zoom, video HLS), Vpreca Plus (Android, Kotlin). Mỗi dự án có bài giới thiệu 60–90 giây (VI/EN), sơ đồ kiến trúc, từng function (luồng chạy, cấu hình, code rút gọn, cách kể khi phỏng vấn) và câu hỏi hay gặp. Tên miền, key và mã tài nguyên đã được lược bỏ |
 
 | Lộ trình | Câu luyện tập | Câu phỏng vấn | Phiên bản bám theo |
 |---|---|---|---|
@@ -63,6 +64,9 @@ tracks/<lộ trình>/
   page.js                  phần tĩnh: hero, “JD nói gì”, live coding / case study
   data.js                  tần suất JD, 8 module, kế hoạch 4 tuần, câu luyện tập, câu phỏng vấn, link đọc thêm
   explain.js               khái niệm / giải thích / ví dụ cho từng chủ đề của lộ trình
+projects/
+  common.js                tab “Ôn nhanh”: cách kể một function, so sánh đăng nhập, bảng dịch vụ AWS
+  portal.js, music.js, card.js   nội dung từng dự án của mục “Giải thích dự án”
 ```
 
 Thư mục `tracks/`: `react-native`, `flutter`, `nextjs`, `reactjs`, `android`, `nodejs`, `product-owner`, `business-analyst`.

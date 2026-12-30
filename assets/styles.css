@@ -132,6 +132,21 @@ pre{font:12.5px/1.55 var(--mono);background:var(--accent-soft);padding:12px;bord
 .refs b{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);flex-basis:100%}
 .refs a{color:var(--accent);text-underline-offset:2px}
 .src a{color:var(--accent)}
+/* Project walkthrough (section 06) */
+.nums{margin:0;padding-left:20px;display:grid;gap:4px}
+p.stack{display:flex;flex-wrap:wrap;gap:6px}
+p.stack span{font:600 11.5px/1 var(--mono);color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:5px 7px}
+.fn .lbl{display:block;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.fn .ans{gap:16px}
+.fn-sum{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+.flow{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.flow li{counter-increment:s;display:grid;grid-template-columns:22px 104px minmax(0,1fr);gap:8px;align-items:baseline}
+.flow li::before{content:counter(s);font:600 12px var(--mono);color:var(--muted);text-align:right}
+.flow .who{font:600 11.5px/1.4 var(--mono);color:var(--accent)}
+.cfg{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.cfg dt{font-weight:600}
+.cfg dd{margin:0}
+.files code{display:inline-block;margin:0 4px 4px 0;overflow-wrap:anywhere}
 .src li{font-size:13.5px}
 @media (max-width:900px){
   .app{grid-template-columns:minmax(0,1fr)}
@@ -182,6 +197,8 @@ pre{font:12.5px/1.55 var(--mono);background:var(--accent-soft);padding:12px;bord
   summary{padding:12px}
   .ans{padding:0 12px 14px}
   .explain{padding:12px}
+  .flow li{grid-template-columns:22px minmax(0,1fr);row-gap:0}
+  .flow li>span:last-child{grid-column:2}
   .topics input{width:18px;height:18px;margin-top:4px}
   .topic .explain{margin-left:-28px} /* use the width under the checkbox (18px + 10px gap) */
 }

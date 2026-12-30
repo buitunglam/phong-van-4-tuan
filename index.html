@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-<!-- Layout only. Each track's content is in tracks/<name>/ and is assembled by assets/app.js. -->
+<!-- Layout only. Each track's content is in tracks/<name>/, project walkthroughs are in projects/; assets/app.js assembles both. -->
 <div class="app" id="app" data-track="rn">
 <aside class="side">
   <div class="brand">Lộ trình phỏng vấn<small>Mobile · Web · Backend · Product · BA · 10/2026</small></div>
@@ -36,6 +36,7 @@
       <button data-sec="quiz"><span class="n">03</span><span><span class="l-vi">Câu hỏi luyện tập</span><span class="l-en">Practice questions</span></span></button>
       <button data-sec="iv"><span class="n">04</span><span><span class="l-vi">Câu hỏi phỏng vấn</span><span class="l-en">Interview questions</span></span></button>
       <button data-sec="lc"><span class="n">05</span><span id="lcLabel">Live coding</span></button>
+      <button data-sec="prj"><span class="n">06</span><span><span class="l-vi">Giải thích dự án</span><span class="l-en">Project walkthrough</span></span></button>
     </nav>
   </div>
   <p class="side-foot"><span class="l-vi">Nút VI/EN đổi ngôn ngữ phần câu hỏi và câu trả lời. Tiến độ tick được lưu trên trình duyệt này.</span><span class="l-en">VI/EN switches the language of questions and answers. Checklist progress is saved in this browser.</span></p>
@@ -70,6 +71,10 @@
 <script src="tracks/business-analyst/page.js"></script>
 <script src="tracks/business-analyst/data.js"></script>
 <script src="tracks/business-analyst/explain.js"></script>
+<script src="projects/common.js"></script>
+<script src="projects/portal.js"></script>
+<script src="projects/music.js"></script>
+<script src="projects/card.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
